@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard — CardioWatch AI</title>
+    <meta name="description" content="Arrhythmia monitoring dashboard for healthcare providers">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+    <div class="dashboard" id="dashboard">
+        <!-- Top Bar -->
+        <nav class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-logo">
+                    <div class="logo-dot">💓</div>
+                    <span>CardioWatch AI</span>
+                </div>
+                <div class="topbar-status">System Online · Real-Time Monitoring</div>
+            </div>
+            <div class="topbar-right">
+                <button class="btn btn-ghost" id="btn-simulate-all"
+                    title="Simulate all data sources (EMR + Wearable + Lab)">
+                    🔬 Simulate All
+                </button>
+                <button class="btn btn-ghost" id="btn-simulate-wearable" title="Simulate wearable data only">
+                    ⌚ Simulate Wearable
+                </button>
+                <div class="topbar-user" id="topbar-user">
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">Dr. Smith</div>
+                        <div class="user-role">PHYSICIAN</div>
+                    </div>
+                    <div class="user-avatar" id="user-avatar">DS</div>
+                </div>
+                <button class="btn btn-ghost" onclick="signOut()" title="Sign out">↗ Logout</button>
+            </div>
+        </nav>
+
+        <!-- Sidebar: Patient List -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h4>🫀 Patients</h4>
+                <span class="sidebar-count" id="patient-count">0</span>
+            </div>
+            <div class="sidebar-search">
+                <input type="text" placeholder="Search patients..." id="patient-search">
+            </div>
+            <div id="patient-list">
+                <!-- Patient cards injected here -->
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+            </div>
+        </aside>
+
+        <!-- Main Content: Timeline + Charts -->
+        <main class="main-content" id="main-content">
+            <!-- Alert Stats Bar -->
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card accent-blue">
+                    <div class="stat-label">Total Patients</div>
+                    <div class="stat-value" id="stat-total">-</div>
+                </div>
+                <div class="stat-card accent-red">
+                    <div class="stat-label">Critical Alerts</div>
+                    <div class="stat-value critical" id="stat-critical">-</div>
+                </div>
+                <div class="stat-card accent-yellow">
+                    <div class="stat-label">Warnings</div>
+                    <div class="stat-value medium" id="stat-warning">-</div>
+                </div>
+                <div class="stat-card accent-green">
+                    <div class="stat-label">Stable</div>
+                    <div class="stat-value low" id="stat-normal">-</div>
+                </div>
+            </div>
+
+            <!-- Selected Patient View -->
+            <div id="patient-view">
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-icon">🫀</div>
+                    <h3>Select a Patient</h3>
+                    <p>Click a patient from the sidebar to view their clinical timeline and analytics</p>
+                </div>
+
+                <!-- Patient Detail (hidden initially) -->
+                <div id="patient-detail" style="display:none;">
+                    <div class="patient-hero" id="patient-hero">
+                        <div class="patient-hero-avatar" id="detail-avatar">JD</div>
+                        <div class="patient-hero-info">
+                            <h2 id="detail-name">Patient Name</h2>
+                            <div class="patient-hero-meta">
+                                <span id="detail-age">Age: --</span>
+                                <span id="detail-sex">Sex: --</span>
+                                <span id="detail-id">ID: --</span>
+                            </div>
+                        </div>
+                        <div style="margin-left:auto;">
+                            <a href="#" class="btn btn-primary" id="btn-full-detail">Full Detail →</a>
+                        </div>
+                    </div>
+
+                    <!-- Summary Alerts -->
+                    <div class="summary-alerts" id="summary-alerts"></div>
+
+                    <!-- Charts Row -->
+                    <div class="grid-2 mb-24">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">❤️ Heart Rate (BPM)</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-bpm"></canvas>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">📊 HRV Variability</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-hrv"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid-2 mb-24">
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">🫁 Blood Oxygen (SpO2)</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-spo2"></canvas>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="card-header">
+                                <span class="card-title">⚡ Irregular Rhythm Events</span>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-irregular"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Clinical Timeline -->
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <span class="card-title">📋 Clinical Timeline</span>
+                        </div>
+                        <div id="timeline-container">
+                            <div class="skeleton skeleton-card"></div>
+                        </div>
+                    </div>
+
+                    <!-- File Upload -->
+                    <div class="card mb-24">
+                        <div class="card-header">
+                            <span class="card-title">📁 Upload EMR / Lab Report</span>
+                        </div>
+                        <div class="upload-zone" id="upload-zone">
+                            <div class="upload-icon">📤</div>
+                            <div class="upload-text">Drag & drop or click to upload</div>
+                            <div class="upload-subtext">EMR records, lab reports (.txt, .csv, .json, .pdf)</div>
+                            <input type="file" id="file-input" style="display:none" accept=".txt,.csv,.json,.pdf">
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <select id="upload-type"
+                                style="padding:8px 12px; border:1px solid var(--border-default); border-radius:var(--radius-sm); background:var(--bg-input); color:var(--text-primary); font-family:var(--font-sans); font-size:0.85rem;">
+                                <option value="lab">Lab Report</option>
+                                <option value="emr">EMR Record</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Panel: Risk + PPG/ECG -->
+        <aside class="right-panel" id="right-panel">
+            <div class="panel-section">
+                <h4 style="margin-bottom:16px;">🎯 Risk Assessment</h4>
+                <div class="card" style="text-align:center;">
+                    <div class="risk-gauge">
+                        <canvas id="risk-gauge-canvas" width="160" height="90"></canvas>
+                    </div>
+                    <div class="risk-gauge-value" id="risk-score-value">--</div>
+                    <div class="risk-gauge-label" id="risk-level-label">Select a patient</div>
+                    <div id="risk-factors" style="margin-top:12px; text-align:left;"></div>
+                </div>
+            </div>
+
+            <div class="panel-section">
+                <h4 style="margin-bottom:16px;">🔬 PPG → ECG Synthesis</h4>
+                <div class="ppg-ecg-split">
+                    <div class="signal-panel">
+                        <div class="signal-label ppg">📡 Raw PPG Input (Optical Wearable)</div>
+                        <div class="chart-container" style="height:120px;">
+                            <canvas id="chart-ppg"></canvas>
+                        </div>
+                    </div>
+                    <div class="ai-indicator">
+                        <span class="dot"></span>
+                        Deep Learning Reconstruction Active
+                    </div>
+                    <div class="signal-panel">
+                        <div class="signal-label ecg">⚡ Synthetic ECG (AI Generated)</div>
+                        <div class="chart-container" style="height:120px;">
+                            <canvas id="chart-ecg"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn btn-ghost btn-full mt-16" id="btn-refresh-ppg">🔄 Generate New Signal</button>
+            </div>
+
+            <div class="panel-section">
+                <h4 style="margin-bottom:16px;">📉 Deterioration Trends</h4>
+                <div id="trend-alerts">
+                    <div class="empty-state" style="padding:20px;">
+                        <p style="font-size:0.8rem;">Select a patient to view trends</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/doctor-dashboard.js"></script>
+</body>
+
+</html>

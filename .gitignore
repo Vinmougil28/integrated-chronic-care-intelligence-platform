@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+env/
+.env
+
+# ML model artifacts (include these in repo for demo)
+# risk_model.joblib
+# ppg_ecg_model.joblib
+
+# Firebase credentials (NEVER commit)
+serviceAccountKey.json
+firebase-adminsdk*.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test files
+test_all.py
+
+# Node (if any)
+node_modules/
+
+# Logs
+*.log
+
+# Gemini agent artifacts
+.gemini/

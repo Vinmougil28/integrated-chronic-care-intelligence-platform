@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioWatch AI — Intelligent Chronic Care Platform</title>
+    <meta name="description"
+        content="AI-powered health analytics platform for arrhythmia monitoring and chronic disease management.">
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Firebase SDK (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+    <div class="auth-page">
+        <div class="auth-container">
+            <!-- Logo -->
+            <div class="auth-logo">
+                <div class="logo-icon">💓</div>
+                <h1>CardioWatch AI</h1>
+                <p>Integrated Chronic Care Intelligence Platform</p>
+            </div>
+
+            <!-- Auth Card -->
+            <div class="auth-card">
+                <!-- Tab Switcher -->
+                <div class="tab-switcher">
+                    <button class="tab-btn active" data-tab="signin" id="tab-signin">Sign In</button>
+                    <button class="tab-btn" data-tab="signup" id="tab-signup">Sign Up</button>
+                </div>
+
+                <!-- Sign In Form -->
+                <form id="signin-form" class="auth-form">
+                    <div id="signin-error" class="error-message"></div>
+
+                    <div class="form-group">
+                        <label for="signin-email">Email</label>
+                        <input type="email" id="signin-email" placeholder="doctor@hospital.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signin-password">Password</label>
+                        <input type="password" id="signin-password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+
+                    <div style="margin-top:16px; text-align:center;">
+                        <p style="font-size:0.75rem; color:var(--text-muted);">
+                            Demo: use <strong>doctor@demo.com</strong> or <strong>patient@demo.com</strong> with any
+                            password
+                        </p>
+                    </div>
+                </form>
+
+                <!-- Sign Up Form -->
+                <form id="signup-form" class="auth-form" style="display:none;">
+                    <div id="signup-error" class="error-message"></div>
+
+                    <!-- Role Selector -->
+                    <div class="role-selector">
+                        <div class="role-option">
+                            <input type="radio" name="role" value="doctor" id="role-doctor" checked>
+                            <label for="role-doctor">
+                                <span class="role-icon">🩺</span>
+                                <span class="role-label">Doctor</span>
+                            </label>
+                        </div>
+                        <div class="role-option">
+                            <input type="radio" name="role" value="patient" id="role-patient">
+                            <label for="role-patient">
+                                <span class="role-icon">👤</span>
+                                <span class="role-label">Patient</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" placeholder="Sarah Chen" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-email">Email</label>
+                        <input type="email" id="signup-email" placeholder="sarah.chen@hospital.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" placeholder="Min. 6 characters" required
+                            minlength="6">
+                    </div>
+                    <div class="form-group" id="patient-id-group" style="display:none;">
+                        <label for="signup-patient-id">Patient ID (assigned by doctor)</label>
+                        <input type="text" id="signup-patient-id" placeholder="P-001">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full">Create Account</button>
+                </form>
+            </div>
+
+            <!-- Footer -->
+            <div style="text-align:center; margin-top:24px;">
+                <p style="font-size:0.7rem; color:var(--text-muted);">
+                    🔬 Cross-Modal PPG→ECG Synthesis · Real-Time Risk Analysis
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        // Show/hide patient ID field based on role selection
+        document.querySelectorAll('input[name="role"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                document.getElementById('patient-id-group').style.display =
+                    e.target.value === 'patient' ? 'block' : 'none';
+            });
+        });
+    </script>
+</body>
+
+</html>

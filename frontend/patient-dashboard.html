@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Health — CardioWatch AI</title>
+    <meta name="description" content="Patient health dashboard for arrhythmia monitoring">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+</head>
+
+<body>
+    <div class="patient-dashboard">
+        <!-- Top Bar -->
+        <nav class="topbar">
+            <div class="topbar-left">
+                <div class="topbar-logo">
+                    <div class="logo-dot">💓</div>
+                    <span>CardioWatch AI</span>
+                </div>
+                <div class="topbar-status">Personal Health Monitor</div>
+            </div>
+            <div class="topbar-right">
+                <div class="topbar-user">
+                    <div class="user-info">
+                        <div class="user-name" id="user-name">Patient</div>
+                        <div class="user-role">PATIENT</div>
+                    </div>
+                    <div class="user-avatar" id="user-avatar">P</div>
+                </div>
+                <button class="btn btn-ghost" onclick="signOut()">↗ Logout</button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Patient Hero -->
+            <div class="patient-hero" id="patient-hero">
+                <div class="patient-hero-avatar" id="hero-avatar"
+                    style="background:rgba(59,130,246,0.2); color:var(--accent-blue);">
+                    P
+                </div>
+                <div class="patient-hero-info">
+                    <h2 id="hero-name">Loading...</h2>
+                    <div class="patient-hero-meta">
+                        <span id="hero-age">Age: --</span>
+                        <span id="hero-sex">Sex: --</span>
+                        <span id="hero-id">ID: --</span>
+                    </div>
+                </div>
+                <div style="margin-left:auto; text-align:center;">
+                    <div class="risk-gauge-value" id="risk-score" style="font-size:2.5rem;">--</div>
+                    <div class="risk-gauge-label" id="risk-level">Risk Score</div>
+                </div>
+            </div>
+
+            <!-- Summary Alerts -->
+            <div class="summary-alerts" id="summary-alerts"></div>
+
+            <!-- Stats Row -->
+            <div class="stats-grid">
+                <div class="stat-card accent-red">
+                    <div class="stat-label">Heart Rate</div>
+                    <div class="stat-value" id="stat-bpm">--</div>
+                    <div class="stat-change" id="stat-bpm-trend"></div>
+                </div>
+                <div class="stat-card accent-purple">
+                    <div class="stat-label">HRV</div>
+                    <div class="stat-value" id="stat-hrv">--</div>
+                    <div class="stat-change" id="stat-hrv-trend"></div>
+                </div>
+                <div class="stat-card accent-blue">
+                    <div class="stat-label">SpO2</div>
+                    <div class="stat-value" id="stat-spo2">--</div>
+                    <div class="stat-change" id="stat-spo2-trend"></div>
+                </div>
+                <div class="stat-card accent-green">
+                    <div class="stat-label">Irregular Events (24h)</div>
+                    <div class="stat-value" id="stat-irregular">--</div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="grid-2 mb-24">
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">❤️ Heart Rate — Last 30 Days</span>
+                    </div>
+                    <div class="chart-container tall">
+                        <canvas id="chart-bpm"></canvas>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <span class="card-title">📊 HRV — Last 30 Days</span>
+                    </div>
+                    <div class="chart-container tall">
+                        <canvas id="chart-hrv"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Timeline -->
+            <div class="card mb-24">
+                <div class="card-header">
+                    <span class="card-title">📋 My Health Timeline</span>
+                </div>
+                <div id="timeline-container">
+                    <div class="skeleton skeleton-card"></div>
+                    <div class="skeleton skeleton-card"></div>
+                </div>
+            </div>
+
+            <!-- Lab Reports -->
+            <div class="card mb-24">
+                <div class="card-header">
+                    <span class="card-title">🧪 Lab Report History</span>
+                </div>
+                <div id="lab-reports">
+                    <div class="skeleton skeleton-card"></div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="card mb-24">
+                <div class="card-header">
+                    <span class="card-title">💡 Recommendations</span>
+                </div>
+                <div id="recommendations" style="padding:8px 0;">
+                    <div class="empty-state" style="padding:20px;">
+                        <p>Recommendations will appear based on your health data</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="js/firebase-config.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/patient-dashboard.js"></script>
+</body>
+
+</html>
