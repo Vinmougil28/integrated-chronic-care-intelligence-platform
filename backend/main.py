@@ -237,6 +237,36 @@ async def verify_token(authorization: Optional[str] = Header(None)):
     return {"authenticated": True, "uid": user['uid'], "email": user['email'], "role": "doctor"}
 
 
+@app.get("/api/auth/lookup")
+async def lookup_user_by_email(email: str):
+    """Look up a registered user by email to get their role. Used by demo sign-in."""
+    if FIREBASE_AVAILABLE:
+        users = db.collection('users').where('email', '==', email).limit(1).stream()
+        for doc in users:
+            profile = doc.to_dict()
+            return {
+                "found": True,
+                "uid": profile.get('uid'),
+                "email": profile.get('email'),
+                "role": profile.get('role', 'patient'),
+                "name": profile.get('name', ''),
+                "patient_id": profile.get('patient_id'),
+            }
+    else:
+        for uid, profile in _memory_store['users'].items():
+            if profile.get('email') == email:
+                return {
+                    "found": True,
+                    "uid": profile.get('uid'),
+                    "email": profile.get('email'),
+                    "role": profile.get('role', 'patient'),
+                    "name": profile.get('name', ''),
+                    "patient_id": profile.get('patient_id'),
+                }
+    
+    return {"found": False}
+
+
 # ─── Patient Endpoints ───
 @app.get("/api/patients")
 async def list_patients():

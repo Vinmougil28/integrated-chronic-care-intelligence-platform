@@ -24,6 +24,13 @@
                 <div class="topbar-status">Personal Health Monitor</div>
             </div>
             <div class="topbar-right">
+                <button class="btn btn-ghost" id="btn-simulate-all"
+                    title="Simulate all data sources (EMR + Wearable + Lab)">
+                    🔬 Simulate All
+                </button>
+                <button class="btn btn-ghost" id="btn-simulate-wearable" title="Simulate wearable data only">
+                    ⌚ Simulate Wearable
+                </button>
                 <div class="topbar-user">
                     <div class="user-info">
                         <div class="user-name" id="user-name">Patient</div>
@@ -121,6 +128,26 @@
                 </div>
                 <div id="lab-reports">
                     <div class="skeleton skeleton-card"></div>
+                </div>
+            </div>
+
+            <!-- File Upload -->
+            <div class="card mb-24">
+                <div class="card-header">
+                    <span class="card-title">📁 Upload EMR / Lab Report</span>
+                </div>
+                <div class="upload-zone" id="upload-zone">
+                    <div class="upload-icon">📤</div>
+                    <div class="upload-text">Drag & drop or click to upload</div>
+                    <div class="upload-subtext">EMR records, lab reports (.txt, .csv, .json, .pdf)</div>
+                    <input type="file" id="file-input" style="display:none" accept=".txt,.csv,.json,.pdf">
+                </div>
+                <div style="margin-top:12px;">
+                    <select id="upload-type"
+                        style="padding:8px 12px; border:1px solid var(--border-default); border-radius:var(--radius-sm); background:var(--bg-input); color:var(--text-primary); font-family:var(--font-sans); font-size:0.85rem;">
+                        <option value="lab">Lab Report</option>
+                        <option value="emr">EMR Record</option>
+                    </select>
                 </div>
             </div>
 

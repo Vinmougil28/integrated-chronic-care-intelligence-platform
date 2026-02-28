@@ -17,9 +17,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     patientId = user.patient_id || 'P-001';
 
     await loadPatientData();
-
-    // Auto-refresh every 20 seconds
-    setInterval(loadPatientData, 20000);
+    setupInteractions();
 });
 
 async function loadPatientData() {
@@ -234,5 +232,62 @@ function destroyChart(id) {
     if (charts[id]) {
         charts[id].destroy();
         delete charts[id];
+    }
+}
+
+function setupInteractions() {
+    // Simulate All button
+    document.getElementById('btn-simulate-all').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-simulate-all');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Simulating...';
+        try {
+            await apiFetch(`/api/simulate/all?patient_id=${patientId}&deteriorate=true`, { method: 'POST' });
+            showToast('🔬 All Sources Simulated', `EMR + Wearable + Lab data injected for ${patientId}`, 'info');
+            await loadPatientData();
+        } catch (e) {
+            showToast('Error', 'Simulation failed', 'warning');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '🔬 Simulate All';
+    });
+
+    // Simulate Wearable button
+    document.getElementById('btn-simulate-wearable').addEventListener('click', async () => {
+        const btn = document.getElementById('btn-simulate-wearable');
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner"></span> Simulating...';
+        try {
+            await apiFetch(`/api/simulate?patient_id=${patientId}&count=15&deteriorate=true`, { method: 'POST' });
+            showToast('⌚ Wearable Simulated', `15 wearable readings injected for ${patientId}`, 'info');
+            await loadPatientData();
+        } catch (e) {
+            showToast('Error', 'Simulation failed', 'warning');
+        }
+        btn.disabled = false;
+        btn.innerHTML = '⌚ Simulate Wearable';
+    });
+
+    // File upload
+    const zone = document.getElementById('upload-zone');
+    const input = document.getElementById('file-input');
+    zone.addEventListener('click', () => input.click());
+    zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('dragover'); if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files[0]); });
+    input.addEventListener('change', (e) => { if (e.target.files.length) handleUpload(e.target.files[0]); });
+}
+
+async function handleUpload(file) {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('report_type', document.getElementById('upload-type').value);
+    formData.append('title', `${file.name} uploaded`);
+    try {
+        await fetch(`${API_BASE}/api/patients/${patientId}/upload`, { method: 'POST', body: formData });
+        showToast('Upload Complete', `${file.name} added to timeline`, 'success');
+        await loadPatientData();
+    } catch (e) {
+        showToast('Upload Failed', e.message, 'warning');
     }
 }

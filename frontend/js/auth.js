@@ -66,7 +66,13 @@ async function handleSignUp(e) {
         if (DEMO_MODE) {
             // Demo mode: store in localStorage and redirect
             const uid = 'demo-' + Date.now();
-            const userData = { uid, email, name, role, patient_id: patientId };
+            // Auto-assign a valid demo patient_id for patients if none provided
+            let assignedPatientId = patientId;
+            if (role === 'patient' && !assignedPatientId) {
+                const num = Math.floor(Math.random() * 20) + 1;
+                assignedPatientId = 'P-' + String(num).padStart(3, '0');
+            }
+            const userData = { uid, email, name, role, patient_id: assignedPatientId };
             localStorage.setItem('user', JSON.stringify(userData));
             localStorage.setItem('token', 'demo-token-' + uid);
 
@@ -74,7 +80,7 @@ async function handleSignUp(e) {
             await fetch(`${API_BASE}/api/auth/register`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ uid, email, role, name, patient_id: patientId })
+                body: JSON.stringify({ uid, email, role, name, patient_id: assignedPatientId })
             }).catch(() => { });
 
             redirectToDashboard(role);
@@ -134,21 +140,37 @@ async function handleSignIn(e) {
 
     try {
         if (DEMO_MODE) {
-            // Demo mode: check localStorage for existing user or create one
-            const storedUser = localStorage.getItem('user');
-            let userData;
+            // Demo mode: first check backend for registered user
+            let userData = null;
 
-            if (storedUser) {
-                userData = JSON.parse(storedUser);
-            } else {
-                // Auto-create demo user
+            try {
+                const lookupRes = await fetch(`${API_BASE}/api/auth/lookup?email=${encodeURIComponent(email)}`);
+                const lookupData = await lookupRes.json();
+
+                if (lookupData.found) {
+                    // User was previously registered — use their stored role
+                    userData = {
+                        uid: lookupData.uid,
+                        email: lookupData.email,
+                        name: lookupData.name || email.split('@')[0],
+                        role: lookupData.role,
+                        patient_id: lookupData.patient_id,
+                    };
+                }
+            } catch (e) {
+                console.warn('Backend lookup failed, using email-based role detection');
+            }
+
+            if (!userData) {
+                // No registered user found — create new based on email hint
                 const role = email.includes('doctor') ? 'doctor' : 'patient';
+                const patientNum = Math.floor(Math.random() * 20) + 1;
                 userData = {
                     uid: 'demo-' + Date.now(),
                     email: email,
                     name: email.split('@')[0],
                     role: role,
-                    patient_id: role === 'patient' ? 'P-001' : null
+                    patient_id: role === 'patient' ? 'P-' + String(patientNum).padStart(3, '0') : null,
                 };
             }
 
